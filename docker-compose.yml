@@ -1,0 +1,93 @@
+services:
+  postgres:
+    container_name: database_postgres_144
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${DB_POSTGRES_NAME:-postgres}"
+      POSTGRES_USER: "${DB_POSTGRES_USER:-admin}"
+      POSTGRES_PASSWORD: "${DB_POSTGRES_PASSWORD:-123456789}"
+    ports:
+      - "${DB_POSTGRES_PORT:-5432}:5432"
+    networks:
+      - shared_network_144
+    volumes:
+      - postgres_data_144:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U ${DB_POSTGRES_USER:-admin} || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  sqlserver:
+    container_name: database_sqlserver_144
+    image: mcr.microsoft.com/mssql/server:latest
+    restart: unless-stopped
+    ports:
+      - "${DB_SQLSERVER_PORT:-1433}:1433"
+    environment:
+      SA_PASSWORD: "${DB_SQLSERVER_PASSWORD:-123456789}"
+      ACCEPT_EULA: "Y"
+    volumes:
+      - sqlserver_data_144:/var/opt/mssql
+      - ./sql-scripts/init_sqlserver.sql:/docker-entrypoint-initdb.d/init_sqlserver.sql
+      - ./sql-scripts/entrypoint.sh:/usr/local/bin/entrypoint.sh
+    entrypoint: ["/usr/local/bin/entrypoint.sh"]
+    networks:
+      - shared_network_144
+
+  mysql:
+    container_name: database_mysql_144
+    image: 'mysql:8.0'
+    restart: unless-stopped
+    ports:
+      - '${DB_MYSQL_PORT:-3306}:3306'
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_MYSQL_PASSWORD:-123456789}"
+      MYSQL_DATABASE: "${DB_MYSQL_NAME:-mysql}"
+      MYSQL_USER: "${DB_MYSQL_USERNAME:-admin}"
+      MYSQL_PASSWORD: "${DB_MYSQL_PASSWORD:-123456789}"
+    command: mysqld --default-authentication-plugin=mysql_native_password --skip-mysqlx
+    volumes:
+      - 'mysql_data_144:/var/lib/mysql'
+    networks:
+      - shared_network_144
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "${DB_MYSQL_USERNAME:-admin}", "-p${DB_MYSQL_PASSWORD:-123456789}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    container_name: cache_redis_144
+    image: redis:7
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    environment:
+      REDIS_PASSWORD: "${REDIS_PASSWORD:-123456789}"
+    command: redis-server --requirepass "${REDIS_PASSWORD:-123456789}"
+    networks:
+      - shared_network_144
+    volumes:
+      - redis_data_144:/var/lib/redis/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-123456789}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  shared_network_144:
+    driver: bridge
+    name: shared_network_144
+
+volumes:
+  postgres_data_144:
+    name: postgres_data_144
+  sqlserver_data_144:
+    name: sqlserver_data_144
+  mysql_data_144:
+    name: mysql_data_144
+  redis_data_144:
+    name: redis_data_144
