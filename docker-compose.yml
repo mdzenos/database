@@ -19,22 +19,22 @@ services:
       timeout: 5s
       retries: 5
 
-  sqlserver:
-    container_name: database_sqlserver_144
-    image: mcr.microsoft.com/mssql/server:latest
-    restart: unless-stopped
-    ports:
-      - "${DB_SQLSERVER_PORT:-1433}:1433"
-    environment:
-      SA_PASSWORD: "${DB_SQLSERVER_PASSWORD:-123456789}"
-      ACCEPT_EULA: "Y"
-    volumes:
-      - sqlserver_data_144:/var/opt/mssql
-      - ./sql-scripts/init_sqlserver.sql:/docker-entrypoint-initdb.d/init_sqlserver.sql
-      - ./sql-scripts/entrypoint.sh:/usr/local/bin/entrypoint.sh
-    entrypoint: ["/usr/local/bin/entrypoint.sh"]
-    networks:
-      - shared_network_144
+  # sqlserver:
+  #   container_name: database_sqlserver_144
+  #   image: mcr.microsoft.com/mssql/server:latest
+  #   restart: unless-stopped
+  #   ports:
+  #     - "${DB_SQLSERVER_PORT:-1433}:1433"
+  #   environment:
+  #     SA_PASSWORD: "${DB_SQLSERVER_PASSWORD:-123456789}"
+  #     ACCEPT_EULA: "Y"
+  #   volumes:
+  #     - sqlserver_data_144:/var/opt/mssql
+  #     - ./sql-scripts/init_sqlserver.sql:/docker-entrypoint-initdb.d/init_sqlserver.sql
+  #     - ./sql-scripts/entrypoint.sh:/usr/local/bin/entrypoint.sh
+  #   entrypoint: ["/usr/local/bin/entrypoint.sh"]
+  #   networks:
+  #     - shared_network_144
 
   mysql:
     container_name: database_mysql_144
